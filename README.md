@@ -1,6 +1,6 @@
-# Metric OMM Periphery
+# Relatick OMM Periphery
 
-Periphery smart contracts for the Metric OMM protocol: swap routers, liquidity helpers, quoters, read-only lenses, and optional pool extensions built on top of [pool-contracts](https://github.com/Metricxyz/pool-contracts).
+Periphery smart contracts for the Relatick OMM protocol: swap routers, liquidity helpers, quoters, read-only lenses, and optional pool extensions built on top of [pool-contracts](https://github.com/Relatickxyz/pool-contracts).
 
 ## Overview
 
@@ -15,12 +15,12 @@ Core pools expose low-level `swap` / `addLiquidity` entry points that settle thr
 
 ### Routers and liquidity
 
-- **MetricOmmSimpleRouter.sol** — Exact-input and exact-output swaps through one or more pools; supports native ETH (auto-wrapped to WETH), `selfPermit`, `multicall`, external swaps and sequences.
-- **MetricOmmPoolLiquidityAdder.sol** — Adds liquidity (exact shares or weighted, with per-token caps and bin-position bounds) on behalf of a position owner; tokens are pulled from the caller in `metricOmmModifyLiquidityCallback`, with native ETH wrapped for WETH legs.
+- **RelatickOmmSimpleRouter.sol** — Exact-input and exact-output swaps through one or more pools; supports native ETH (auto-wrapped to WETH), `selfPermit`, `multicall`, external swaps and sequences.
+- **RelatickOmmPoolLiquidityAdder.sol** — Adds liquidity (exact shares or weighted, with per-token caps and bin-position bounds) on behalf of a position owner; tokens are pulled from the caller in `RelatickOmmModifyLiquidityCallback`, with native ETH wrapped for WETH legs.
 
 ### Router building blocks (`base/`)
 
-- **MetricOmmSwapRouterBase.sol** — Transient callback context shared by exact-input and exact-output paths.
+- **RelatickOmmSwapRouterBase.sol** — Transient callback context shared by exact-input and exact-output paths.
 - **PeripheryPayments.sol** — Payment, WETH unwrap, sweep and refund helpers.
 - **SelfPermit.sol** — EIP-2612 / DAI-style permit helpers.
 - **Sequence.sol** — Ordered router calls with per-step success and failure policies.
@@ -28,15 +28,15 @@ Core pools expose low-level `swap` / `addLiquidity` entry points that settle thr
 
 ### Lenses and quoting
 
-- **lens/MetricOmmSwapQuoter.sol** — Off-chain swap quotes via `simulateSwapAndRevert`, using either live oracle prices or caller-supplied prices.
-- **lens/MetricOmmPoolDataProvider.sol** — Per-bin bid/ask depth ladders for UIs and indexers.
-- **common/MetricOmmPoolStateView.sol** — Raw pool storage reads via `EXTSLOAD`.
+- **lens/RelatickOmmSwapQuoter.sol** — Off-chain swap quotes via `simulateSwapAndRevert`, using either live oracle prices or caller-supplied prices.
+- **lens/RelatickOmmPoolDataProvider.sol** — Per-bin bid/ask depth ladders for UIs and indexers.
+- **common/RelatickOmmPoolStateView.sol** — Raw pool storage reads via `EXTSLOAD`.
 
 Lenses are intended for `eth_call` only and are not gas-optimized for on-chain composition.
 
 ### Extensions
 
-All extensions inherit **BaseMetricExtension** (unimplemented hooks revert by default) and are configured per pool.
+All extensions inherit **BaseRelatickExtension** (unimplemented hooks revert by default) and are configured per pool.
 
 - **DepositAllowlistExtension.sol** — Restricts `addLiquidity` to allowlisted position owners.
 - **SwapAllowlistExtension.sol** — Restricts `swap` to allowlisted senders (the pool's `msg.sender`, i.e. the router for routed swaps).
@@ -45,7 +45,7 @@ All extensions inherit **BaseMetricExtension** (unimplemented hooks revert by de
 
 ### Libraries
 
-- **MetricOmmSwapPath.sol**, **MetricOmmSwapInputs.sol**, **MetricOmmSwapResults.sol**, **MetricOmmSwapQuoteDecode.sol** — Multihop path helpers (direction bitmap, price limits, connectivity), amount casts, swap results and quote decoding shared by routers and quoters.
+- **RelatickOmmSwapPath.sol**, **RelatickOmmSwapInputs.sol**, **RelatickOmmSwapResults.sol**, **RelatickOmmSwapQuoteDecode.sol** — Multihop path helpers (direction bitmap, price limits, connectivity), amount casts, swap results and quote decoding shared by routers and quoters.
 - **LiquidityLadder.sol** — Builds depth ladders for the data provider.
 - **TransientCallbackPool.sol** — Transient storage for the router's swap callback context.
 - **BoundedReturnData.sol** — Bounded copying of external call return data.
@@ -55,23 +55,23 @@ All extensions inherit **BaseMetricExtension** (unimplemented hooks revert by de
 Add the package to a Foundry project:
 
 ```bash
-forge install Metricxyz/periphery-contracts
+forge install Relatickxyz/periphery-contracts
 ```
 
 ```text
-@metric-periphery/=lib/metric-periphery/contracts/
-@metric-core/=lib/metric-periphery/lib/metric-core/contracts/
-@openzeppelin/contracts/=lib/metric-periphery/lib/metric-core/lib/openzeppelin-contracts/contracts/
+@Relatick-periphery/=lib/Relatick-periphery/contracts/
+@Relatick-core/=lib/Relatick-periphery/lib/Relatick-core/contracts/
+@openzeppelin/contracts/=lib/Relatick-periphery/lib/Relatick-core/lib/openzeppelin-contracts/contracts/
 ```
 
 Swap through the router after approving it for the input token (or via `selfPermit`):
 
 ```solidity
-import {IMetricOmmSimpleRouter} from "@metric-periphery/interfaces/IMetricOmmSimpleRouter.sol";
+import {IRelatickOmmSimpleRouter} from "@Relatick-periphery/interfaces/IRelatickOmmSimpleRouter.sol";
 
 // Multihop: tokens[i] -> tokens[i + 1] through pools[i]; bit i of zeroForOneBitMap is the direction of pools[i].
 uint256 amountOut = router.exactInput(
-  IMetricOmmSimpleRouter.ExactInputParams({
+  IRelatickOmmSimpleRouter.ExactInputParams({
     tokens: tokens,
     pools: pools,
     extensionDatas: new bytes[](pools.length),
@@ -84,7 +84,7 @@ uint256 amountOut = router.exactInput(
 );
 ```
 
-Get quotes off-chain from `MetricOmmSwapQuoter` via `eth_call` before submitting a swap.
+Get quotes off-chain from `RelatickOmmSwapQuoter` via `eth_call` before submitting a swap.
 
 ## Requirements
 
@@ -95,7 +95,7 @@ Get quotes off-chain from `MetricOmmSwapQuoter` via `eth_call` before submitting
 ## Installation
 
 ```bash
-git clone --recursive https://github.com/Metricxyz/periphery-contracts.git
+git clone --recursive https://github.com/Relatickxyz/periphery-contracts.git
 cd periphery-contracts
 forge build
 ```
@@ -106,7 +106,7 @@ If you cloned without `--recursive`:
 git submodule update --init --recursive
 ```
 
-[`pool-contracts`](https://github.com/Metricxyz/pool-contracts) is included as a submodule under `lib/metric-core` (a private repository; cloning it requires read access).
+[`pool-contracts`](https://github.com/Relatickxyz/pool-contracts) is included as a submodule under `lib/Relatick-core` (a private repository; cloning it requires read access).
 
 ## Build
 
@@ -124,7 +124,7 @@ forge test
 just test
 
 forge test -vvv
-forge test --match-path test/MetricOmmSimpleRouter.t.sol
+forge test --match-path test/RelatickOmmSimpleRouter.t.sol
 forge test --gas-report
 ```
 
@@ -155,11 +155,11 @@ CI enforces the same checks on pull requests.
 
 ```text
 contracts/
-├── MetricOmmSimpleRouter.sol
-├── MetricOmmPoolLiquidityAdder.sol
+├── RelatickOmmSimpleRouter.sol
+├── RelatickOmmPoolLiquidityAdder.sol
 ├── base/          # Router building blocks
 ├── common/        # EXTSLOAD state view
-├── extensions/    # Pool extensions and BaseMetricExtension
+├── extensions/    # Pool extensions and BaseRelatickExtension
 ├── interfaces/
 ├── lens/          # Quoter and data provider
 └── libraries/
@@ -169,28 +169,28 @@ test/              # Foundry tests, helpers and mocks
 
 ## Security and audits
 
-Audit reports and instructions for reporting vulnerabilities are published at [docs.metric.xyz — Security and audits](https://docs.metric.xyz/reference/security-and-audits).
+Audit reports and instructions for reporting vulnerabilities are published at [docs.Relatick.xyz — Security and audits](https://docs.Relatick.xyz/reference/security-and-audits).
 
 ### Audited code
 
 Every commit named in the audit reports is published here as a tag named `audit-<commit>`. A tag is a new commit without the private history, so its own hash differs from the audited one. Its `contracts/` folder, though, is identical to the audited commit's, and the tag's `VERIFY.md` proves that from the commit hash printed in the report, without access to the private repository.
 
-| Tag                                                                                    | Audits                                                                                               | `contracts/` hash                          | `lib/metric-core`                                                           | Proof                                                                                      |
+| Tag                                                                                    | Audits                                                                                               | `contracts/` hash                          | `lib/Relatick-core`                                                           | Proof                                                                                      |
 | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------ | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| [`audit-0069084`](https://github.com/Metricxyz/periphery-contracts/tree/audit-0069084) | Zellic audit (Jun 2026), audited                                                                     | `4c9d8d975e89e4975abddfebddf21f6c53a1919e` | [`6aa6c3b`](https://github.com/Metricxyz/pool-contracts/tree/audit-6aa6c3b) | [VERIFY.md](https://github.com/Metricxyz/periphery-contracts/blob/audit-0069084/VERIFY.md) |
-| [`audit-90039f9`](https://github.com/Metricxyz/periphery-contracts/tree/audit-90039f9) | Sherlock collaborative audit (May–Jun 2026), audited                                                 | `607ff7f1c5ceb6342b4053854acdfb868787a65c` | [`6aa6c3b`](https://github.com/Metricxyz/pool-contracts/tree/audit-6aa6c3b) | [VERIFY.md](https://github.com/Metricxyz/periphery-contracts/blob/audit-90039f9/VERIFY.md) |
-| [`audit-d210a84`](https://github.com/Metricxyz/periphery-contracts/tree/audit-d210a84) | Sherlock collaborative audit, fixes. Sherlock bug bounty contest (Jul 2026), audited                 | `fa3c0ec0b2ad2f804ac71ee5f2f3a593a2ff10aa` | [`7b9ab56`](https://github.com/Metricxyz/pool-contracts/tree/audit-7b9ab56) | [VERIFY.md](https://github.com/Metricxyz/periphery-contracts/blob/audit-d210a84/VERIFY.md) |
-| [`audit-9b69f75`](https://github.com/Metricxyz/periphery-contracts/tree/audit-9b69f75) | Sherlock bug bounty contest, fixes. Zellic re-audit (Sep 2026), final                                | `85028bfd01808bbb50d8621c84803ce583791abd` | [`4410fec`](https://github.com/Metricxyz/pool-contracts/tree/audit-4410fec) | [VERIFY.md](https://github.com/Metricxyz/periphery-contracts/blob/audit-9b69f75/VERIFY.md) |
-| [`audit-cc8fef9`](https://github.com/Metricxyz/periphery-contracts/tree/audit-cc8fef9) | Zellic re-audit (Sep 2026), starting point: the re-audit reviewed the changes from here to `9b69f75` | `b756bf2b72b53390f13a0102c38d1a669a122178` | [`72c65de`](https://github.com/Metricxyz/pool-contracts/tree/audit-72c65de) | [VERIFY.md](https://github.com/Metricxyz/periphery-contracts/blob/audit-cc8fef9/VERIFY.md) |
-| [`audit-378a748`](https://github.com/Metricxyz/periphery-contracts/tree/audit-378a748) | Sherlock periphery update review (Sep 2026), audited                                                 | `97b1ec583933735d23a3e250e25978591b57e8cf` | [`d4d0e2a`](https://github.com/Metricxyz/pool-contracts/tree/audit-d4d0e2a) | [VERIFY.md](https://github.com/Metricxyz/periphery-contracts/blob/audit-378a748/VERIFY.md) |
-| [`audit-ed58520`](https://github.com/Metricxyz/periphery-contracts/tree/audit-ed58520) | Sherlock periphery update review (Sep 2026), fixes                                                   | `4cbfd5aa5866fd1e570ce4f7726ba65c4a6051f5` | [`d4d0e2a`](https://github.com/Metricxyz/pool-contracts/tree/audit-d4d0e2a) | [VERIFY.md](https://github.com/Metricxyz/periphery-contracts/blob/audit-ed58520/VERIFY.md) |
+| [`audit-0069084`](https://github.com/Relatickxyz/periphery-contracts/tree/audit-0069084) | Zellic audit (Jun 2026), audited                                                                     | `4c9d8d975e89e4975abddfebddf21f6c53a1919e` | [`6aa6c3b`](https://github.com/Relatickxyz/pool-contracts/tree/audit-6aa6c3b) | [VERIFY.md](https://github.com/Relatickxyz/periphery-contracts/blob/audit-0069084/VERIFY.md) |
+| [`audit-90039f9`](https://github.com/Relatickxyz/periphery-contracts/tree/audit-90039f9) | Sherlock collaborative audit (May–Jun 2026), audited                                                 | `607ff7f1c5ceb6342b4053854acdfb868787a65c` | [`6aa6c3b`](https://github.com/Relatickxyz/pool-contracts/tree/audit-6aa6c3b) | [VERIFY.md](https://github.com/Relatickxyz/periphery-contracts/blob/audit-90039f9/VERIFY.md) |
+| [`audit-d210a84`](https://github.com/Relatickxyz/periphery-contracts/tree/audit-d210a84) | Sherlock collaborative audit, fixes. Sherlock bug bounty contest (Jul 2026), audited                 | `fa3c0ec0b2ad2f804ac71ee5f2f3a593a2ff10aa` | [`7b9ab56`](https://github.com/Relatickxyz/pool-contracts/tree/audit-7b9ab56) | [VERIFY.md](https://github.com/Relatickxyz/periphery-contracts/blob/audit-d210a84/VERIFY.md) |
+| [`audit-9b69f75`](https://github.com/Relatickxyz/periphery-contracts/tree/audit-9b69f75) | Sherlock bug bounty contest, fixes. Zellic re-audit (Sep 2026), final                                | `85028bfd01808bbb50d8621c84803ce583791abd` | [`4410fec`](https://github.com/Relatickxyz/pool-contracts/tree/audit-4410fec) | [VERIFY.md](https://github.com/Relatickxyz/periphery-contracts/blob/audit-9b69f75/VERIFY.md) |
+| [`audit-cc8fef9`](https://github.com/Relatickxyz/periphery-contracts/tree/audit-cc8fef9) | Zellic re-audit (Sep 2026), starting point: the re-audit reviewed the changes from here to `9b69f75` | `b756bf2b72b53390f13a0102c38d1a669a122178` | [`72c65de`](https://github.com/Relatickxyz/pool-contracts/tree/audit-72c65de) | [VERIFY.md](https://github.com/Relatickxyz/periphery-contracts/blob/audit-cc8fef9/VERIFY.md) |
+| [`audit-378a748`](https://github.com/Relatickxyz/periphery-contracts/tree/audit-378a748) | Sherlock periphery update review (Sep 2026), audited                                                 | `97b1ec583933735d23a3e250e25978591b57e8cf` | [`d4d0e2a`](https://github.com/Relatickxyz/pool-contracts/tree/audit-d4d0e2a) | [VERIFY.md](https://github.com/Relatickxyz/periphery-contracts/blob/audit-378a748/VERIFY.md) |
+| [`audit-ed58520`](https://github.com/Relatickxyz/periphery-contracts/tree/audit-ed58520) | Sherlock periphery update review (Sep 2026), fixes                                                   | `4cbfd5aa5866fd1e570ce4f7726ba65c4a6051f5` | [`d4d0e2a`](https://github.com/Relatickxyz/pool-contracts/tree/audit-d4d0e2a) | [VERIFY.md](https://github.com/Relatickxyz/periphery-contracts/blob/audit-ed58520/VERIFY.md) |
 
-In these tags the `lib/metric-core` submodule points at the private repository where the code was developed, so `git submodule update` can't fetch it. The same metric-core code is published in [pool-contracts](https://github.com/Metricxyz/pool-contracts) under the tag in the `lib/metric-core` column.
+In these tags the `lib/Relatick-core` submodule points at the private repository where the code was developed, so `git submodule update` can't fetch it. The same Relatick-core code is published in [pool-contracts](https://github.com/Relatickxyz/pool-contracts) under the tag in the `lib/Relatick-core` column.
 
 To verify a tag, clone it and run its check script (Python 3 and git only):
 
 ```bash
-git clone --branch audit-ed58520 https://github.com/Metricxyz/periphery-contracts.git
+git clone --branch audit-ed58520 https://github.com/Relatickxyz/periphery-contracts.git
 cd periphery-contracts
 python verify/verify.py .
 ```
@@ -207,4 +207,4 @@ Since `ed58520` there is one logic change: `02096b5` makes the quoter's live quo
 
 ## License
 
-MIT — see [`licenses/MIT_LICENSE`](licenses/MIT_LICENSE). `LiquidityLadder.sol` (used by `MetricOmmPoolDataProvider`) compiles in metric-core's `FeeMath.sol` and `SwapMath.sol`, which are `BUSL-1.1`.
+MIT — see [`licenses/MIT_LICENSE`](licenses/MIT_LICENSE). `LiquidityLadder.sol` (used by `RelatickOmmPoolDataProvider`) compiles in Relatick-core's `FeeMath.sol` and `SwapMath.sol`, which are `BUSL-1.1`.
