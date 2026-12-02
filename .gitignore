@@ -1,11 +1,9 @@
-logs/
-*.log
-*.pid
+artifacts/
+cache/
+crytic-export/
 node_modules/
-.DS_Store
-.env.local
-.next/
-
-# Keep changelog
-!.CHANGELOG.md
-
+typechain/
+foundry-out/
+.vscode/
+out/
+.claude/
